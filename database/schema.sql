@@ -73,7 +73,6 @@ CREATE TABLE classes (
     class_name VARCHAR(100) NOT NULL,
     class_type VARCHAR(30) NOT NULL,
     description TEXT,
-    FOREIGN KEY (class_id) REFERENCES classes(class_id),
     CHECK (class_type IN ('pilates', 'fitness', 'yoga', 'personal_training'))
 );
 
