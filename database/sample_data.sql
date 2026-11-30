@@ -154,27 +154,8 @@ VALUES
 (14, 2, '2026-11-28 11:00:00', 'confirmed'),
 (15, 3, '2026-11-28 12:00:00', 'confirmed');
 
--- 10. ATTENDANCE
-INSERT INTO attendance
-(booking_id, attendance_status)
-VALUES
-(1, 'present'),
-(2, 'present'),
-(3, 'present'),
-(4, 'absent'),
-(5, 'present'),
-(6, 'present'),
-(7, 'absent'),
-(8, 'present'),
-(9, 'present'),
-(10, 'present'),
-(11, 'absent'),
-(12, 'present'),
-(13, 'present'),
-(14, 'present'),
-(15, 'absent');
 
--- 11. PAYMENTS
+-- 10. PAYMENTS
 INSERT INTO payments
 (client_id, client_membership_id, amount, payment_date, payment_method, payment_status)
 VALUES
@@ -194,7 +175,7 @@ VALUES
 (14, 14, 9000, '2026-11-01 10:00:00', 'card', 'completed'),
 (15, 15, 2500, '2026-11-15 11:00:00', 'cash', 'completed');
 
--- 12. EXPENSES
+-- 11. EXPENSES
 INSERT INTO expenses
 (expense_name, category, amount, expense_date, description)
 VALUES
