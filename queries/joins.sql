@@ -20,13 +20,15 @@ SELECT
     cs.session_date,
     cs.start_time,
     cl.class_name,
-    i.first_name AS instructor_first_name,
-    i.last_name AS instructor_last_name
+    e.first_name AS instructor_first_name,
+    e.last_name AS instructor_last_name
 FROM class_sessions cs
 JOIN classes cl
     ON cs.class_id = cl.class_id
 JOIN instructors i
     ON cs.instructor_id = i.instructor_id
+JOIN employees e
+    ON i.employee_id = e.employee_id
 ORDER BY cs.session_date, cs.start_time;
 
 -- 3. Display bookings with client and session information
