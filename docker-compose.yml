@@ -1,0 +1,55 @@
+# Local PostgreSQL for development.
+# Start:            docker compose up -d   (database + web interface at http://localhost:8501)
+# Rebuild from scratch (re-runs the SQL files in database/):
+#                   docker compose down -v && docker compose up -d
+#
+# Connection (pgAdmin / any client):
+#   host: localhost   port: 5432   database: fitness_studio
+#   user: studio      password: studio_dev   (local test credentials only)
+
+services:
+  db:
+    image: postgres:17
+    container_name: fitness_studio_db
+    environment:
+      POSTGRES_DB: fitness_studio
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Init scripts run once, in name order, on an empty database
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02_sample_data.sql:ro
+      - ./database/views.sql:/docker-entrypoint-initdb.d/03_views.sql:ro
+      - ./database/functions.sql:/docker-entrypoint-initdb.d/04_functions.sql:ro
+      - ./database/triggers.sql:/docker-entrypoint-initdb.d/05_triggers.sql:ro
+      - ./queries:/queries:ro
+    healthcheck:
+      # Over TCP, so the check fails until the init scripts above have finished
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U studio -d fitness_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Web interface: http://localhost:8501
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: fitness_studio_app
+    environment:
+      DATABASE_URL: postgresql://studio:studio_dev@db:5432/fitness_studio
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      # Edits to the code are picked up without rebuilding the image
+      - ./app:/srv/app
+      - ./queries:/srv/queries:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
