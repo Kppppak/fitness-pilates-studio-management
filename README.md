@@ -133,6 +133,9 @@ To change what a page shows, change its view in `database/views.sql` (or run
 `CREATE OR REPLACE VIEW` in pgAdmin). Pages that show a whole view pick up its new columns
 automatically.
 
+The look (colors, font, rounded corners) is set in `.streamlit/config.toml`; after changing it,
+restart the app container: `docker compose restart app`.
+
 Code layout: `app/app.py` (navigation), `app/views/` (one file per page), `app/db.py`
 (reads views, calls procedures), `app/lookups.py` (options for select boxes).
 

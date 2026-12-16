@@ -55,3 +55,12 @@ def reset_form(name: str) -> None:
 
 def money(value) -> str:
     return f"{value or 0:,.0f}"
+
+
+def compact(value) -> str:
+    """1105500 -> 1.11M, 39500 -> 39.5K: short enough for a metric card."""
+    v = float(value or 0)
+    for threshold, unit, suffix in ((999_500, 1e6, "M"), (999.5, 1e3, "K")):
+        if abs(v) >= threshold:
+            return f"{v / unit:.2f}".rstrip("0").rstrip(".") + suffix
+    return f"{v:,.0f}"

@@ -4,6 +4,7 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY .streamlit ./.streamlit
 COPY app ./app
 COPY queries ./queries
 COPY database ./database

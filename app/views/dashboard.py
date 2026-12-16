@@ -3,18 +3,18 @@ from datetime import date, timedelta
 import streamlit as st
 
 from db import select_all
-from ui import TIME_COLUMNS, money, show_view
+from ui import TIME_COLUMNS, compact, show_view
 
 st.title("Fitness & Pilates Studio")
 st.caption(f"Overview for {date.today():%A, %d %B %Y}")
 
 kpi = select_all("v_dashboard").iloc[0]
 c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("Active clients", int(kpi["active_clients"]))
-c2.metric("Valid memberships today", int(kpi["valid_memberships"]))
-c3.metric("Sessions in next 7 days", int(kpi["sessions_next_7_days"]))
-c4.metric("Revenue (all time)", money(kpi["revenue"]))
-c5.metric("Profit (all time)", money(kpi["profit"]))
+c1.metric("Active clients", int(kpi["active_clients"]), border=True)
+c2.metric("Valid memberships", int(kpi["valid_memberships"]), border=True)
+c3.metric("Sessions, 7 days", int(kpi["sessions_next_7_days"]), border=True)
+c4.metric("Revenue (all time)", compact(kpi["revenue"]), border=True)
+c5.metric("Profit (all time)", compact(kpi["profit"]), border=True)
 show_view("v_dashboard")
 
 left, right = st.columns([3, 2])

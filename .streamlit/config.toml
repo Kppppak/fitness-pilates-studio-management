@@ -1,0 +1,19 @@
+# Interface theme (pink). Streamlit reads this file from the folder it is started in:
+# the repository root locally, /srv in the app container.
+
+[client]
+toolbarMode = "minimal"
+[theme]
+base = "light"
+primaryColor = "#D6457A"
+backgroundColor = "#FFFAFB"
+secondaryBackgroundColor = "#FBEEF2"
+textColor = "#2E1F26"
+borderColor = "#F1DDE4"
+baseRadius = "0.75rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+chartCategoricalColors = ["#E0558C", "#3A4FA0", "#B88600", "#00806A", "#7A4FC0"]
+[theme.sidebar]
+backgroundColor = "#FCE8EF"
+secondaryBackgroundColor = "#F8D9E4"

@@ -49,6 +49,7 @@ services:
     volumes:
       # Edits to the code are picked up without rebuilding the image
       - ./app:/srv/app
+      - ./.streamlit:/srv/.streamlit:ro
       - ./queries:/srv/queries:ro
       - ./database:/srv/database:ro
       - ./docs:/srv/docs:ro
