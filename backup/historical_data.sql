@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 2pzvL4sdBdHoEX9Srl3vZXgOQjNMeGbyrQEn80LD4UsRWZYrVI0PXUOSkAAFshf
+\restrict FbRGPo1mHgz9UdwZMwdxcsOJtdPyt7XYnxwtWcfJWjd0cyB3JSxMTVMLfHwcA0v
 
 -- Dumped from database version 18.6 (Homebrew)
 -- Dumped by pg_dump version 18.6 (Homebrew)
@@ -1250,5 +1250,5 @@ SELECT pg_catalog.setval('public.rooms_room_id_seq', 4, true);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 2pzvL4sdBdHoEX9Srl3vZXgOQjNMeGbyrQEn80LD4UsRWZYrVI0PXUOSkAAFshf
+\unrestrict FbRGPo1mHgz9UdwZMwdxcsOJtdPyt7XYnxwtWcfJWjd0cyB3JSxMTVMLfHwcA0v
 
