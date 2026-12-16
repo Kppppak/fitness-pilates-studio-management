@@ -16,7 +16,7 @@ from psycopg.types.numeric import FloatLoader
 
 # Matches docker-compose.yml. Override with the DATABASE_URL environment variable.
 DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://studio:studio_dev@localhost:5432/fitness_studio"
+    "DATABASE_URL", "postgresql://studio:studio_dev@localhost:5433/fitness_studio"
 )
 
 # Read NUMERIC columns (prices, salaries, amounts) as float so pandas and charts can use them.

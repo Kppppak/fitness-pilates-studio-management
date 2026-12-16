@@ -31,7 +31,7 @@ This starts two containers:
 - **db**: PostgreSQL 17. On first start it runs the files in `database/` on an empty
   database, in this order: `schema.sql`, `sample_data.sql`, `views.sql`, `functions.sql`,
   `triggers.sql`. Connect with pgAdmin, DBeaver or any client:
-  host `localhost`, port `5432`, database `fitness_studio`, user `studio`, password `studio_dev`
+  host `localhost`, port `5433`, database `fitness_studio`, user `studio`, password `studio_dev`
   (local development credentials only; the port is open to this computer only).
 - **app**: the web interface at **http://localhost:8501**.
 
@@ -41,6 +41,21 @@ To rebuild the database from scratch after changing the SQL files:
 docker compose down -v
 docker compose up -d
 ```
+
+### Historical data
+
+`backup/historical_data.sql` is a data-only dump with more data (50 clients, 104 sessions,
+289 bookings, payments and expenses for 2026). To start the database with it instead of
+`sample_data.sql`, create a file named `.env` next to `docker-compose.yml` with this line:
+
+```
+DATA_FILE=./backup/historical_data.sql
+```
+
+and rebuild the database with the two commands above. Delete `.env` (and rebuild) to go back
+to the sample data. The dump is loaded before the triggers are created, so the past bookings
+and attendance in it are accepted; everything added afterwards through the interface is
+checked by the triggers as usual.
 
 After changing `requirements.txt` or `app/Dockerfile`, rebuild the app image with
 `docker compose up -d --build`. Changes to the Python code in `app/` are picked up
@@ -55,6 +70,8 @@ tested in pgAdmin or psql without the web interface, in the order listed:
 |---|---|
 | `database/schema.sql` | 12 tables with primary keys, foreign keys and `CHECK` constraints |
 | `database/sample_data.sql` | Sample data |
+| `database/constraints.sql` | Queries that list the primary keys, foreign keys and unique constraints (read only; runs on the SQL queries page) |
+| `backup/historical_data.sql` | A larger data set, used instead of `sample_data.sql` when chosen (see *Historical data*) |
 | `database/views.sql` | 15 views (`CREATE VIEW`): saved queries for every page and report, e.g. `v_schedule`, `v_revenue_by_month` |
 | `database/functions.sql` | Functions and procedures in PL/pgSQL for every change, e.g. `book_session`, `sell_membership`, `cancel_booking` |
 | `database/triggers.sql` | 4 triggers: rules the database enforces on every insert, wherever it comes from |
@@ -105,7 +122,8 @@ errors and messages come from `RAISE EXCEPTION` / `RAISE NOTICE` in the database
 | Payments & expenses | `v_dashboard`, `v_payments`, `expenses` | `add_expense` |
 | Reports | `v_revenue_by_month`, `v_revenue_by_plan`, `v_revenue_by_method`, `v_class_popularity`, `v_attendance_by_class`, `v_instructors` | |
 | Database objects | the PostgreSQL catalog: all views, functions, procedures, triggers and tables | |
-| SQL queries | runs every file in `queries/`; a read-only SQL console | |
+| SQL queries | runs every file in `queries/` and `database/constraints.sql`; a read-only SQL console | |
+| Documentation | `docs/database_documentation.md` | |
 
 Every page shows the definition of the views and procedures it uses, read from the database.
 The **Database objects** page lists whatever exists in the database, so a view or procedure

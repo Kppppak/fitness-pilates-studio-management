@@ -6,6 +6,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY queries ./queries
+COPY database ./database
+COPY docs ./docs
 
 EXPOSE 8501
 # Polling lets Streamlit notice edits made on Windows to the mounted app/ folder.

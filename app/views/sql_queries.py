@@ -9,7 +9,10 @@ from db import connect, to_frame
 
 st.title("SQL queries")
 
-QUERIES_DIR = Path(__file__).resolve().parents[2] / "queries"
+ROOT = Path(__file__).resolve().parents[2]
+# Every file in queries/, plus the scripts in database/ that only read (SELECT),
+# so they are safe to run again and again from the interface.
+READ_ONLY_DATABASE_FILES = ["constraints.sql"]
 
 
 def split_statements(text: str) -> list[tuple[str, str]]:
@@ -44,8 +47,12 @@ def run_statement(cur, sql):
 tab_files, tab_console = st.tabs(["Project queries", "SQL console"])
 
 with tab_files:
-    files = sorted(QUERIES_DIR.glob("*.sql"))
-    chosen = st.selectbox("File", files, format_func=lambda p: f"queries/{p.name}")
+    files = sorted((ROOT / "queries").glob("*.sql")) + [
+        f for name in READ_ONLY_DATABASE_FILES if (f := ROOT / "database" / name).exists()
+    ]
+    chosen = st.selectbox(
+        "File", files, format_func=lambda p: p.relative_to(ROOT).as_posix()
+    )
     statements = split_statements(chosen.read_text(encoding="utf-8"))
     st.caption(f"{len(statements)} statements, run one after another on one connection")
 

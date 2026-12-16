@@ -34,6 +34,7 @@ pages = {
     "SQL": [
         st.Page("views/database_objects.py", title="Database objects", icon=":material/database:"),
         st.Page("views/sql_queries.py", title="SQL queries", icon=":material/terminal:"),
+        st.Page("views/documentation.py", title="Documentation", icon=":material/description:"),
     ],
 }
 
