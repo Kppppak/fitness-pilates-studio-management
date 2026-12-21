@@ -44,7 +44,7 @@ def run_statement(cur, sql):
         st.caption(cur.statusmessage)
 
 
-tab_files, tab_console = st.tabs(["Project queries", "SQL console"])
+tab_files, tab_console, tab_injection = st.tabs(["Project queries", "SQL console", "SQL Injection Demo"])
 
 with tab_files:
     files = sorted((ROOT / "queries").glob("*.sql")) + [
@@ -89,3 +89,87 @@ with tab_console:
                         run_statement(conn.cursor(row_factory=tuple_row), statement)
                 except psycopg.Error as exc:
                     st.error(str(exc).strip())
+
+
+with tab_injection:
+    st.subheader("SQL Injection: уязвимый и защищённый запрос")
+    st.warning(
+        "Учебная демонстрация на вымышленных пользователях. "
+        "Реальные таблицы и данные студии не используются."
+    )
+
+    st.markdown(
+        "Попробуй ввести в поле Username: "
+        "`' OR '1'='1' --`"
+    )
+
+    username = st.text_input(
+        "Username",
+        value="' OR '1'='1' --",
+        key="injection_username",
+    )
+    password = st.text_input(
+        "Password",
+        value="anything",
+        type="password",
+        key="injection_password",
+    )
+
+    if st.button("Compare queries", type="primary", key="run_injection_demo"):
+        vulnerable_sql = f"""
+        SELECT username
+        FROM (VALUES ('admin', 'demo123'), ('member', 'pilates1'))
+             AS demo_users(username, password)
+        WHERE username = '{username}' AND password = '{password}'
+        """
+
+        safe_sql = """
+        SELECT username
+        FROM (VALUES ('admin', 'demo123'), ('member', 'pilates1'))
+             AS demo_users(username, password)
+        WHERE username = %s AND password = %s
+        """
+
+        try:
+            with connect() as conn:
+                with conn.transaction(force_rollback=True):
+                    conn.execute("SET TRANSACTION READ ONLY")
+
+                    vulnerable_rows = conn.execute(vulnerable_sql).fetchall()
+                    safe_rows = conn.execute(
+                        safe_sql, (username, password)
+                    ).fetchall()
+
+            st.markdown("#### 1. Vulnerable query")
+            st.code(vulnerable_sql, language="sql")
+
+            if vulnerable_rows:
+                st.error(
+                    f"Vulnerability demonstrated: query returned "
+                    f"{len(vulnerable_rows)} user(s) without valid credentials."
+                )
+                st.dataframe(vulnerable_rows, hide_index=True)
+            else:
+                st.info("No users returned.")
+
+            st.markdown("#### 2. Protected query")
+            st.code(
+                'conn.execute(sql, (username, password))',
+                language="python",
+            )
+
+            if safe_rows:
+                st.success("A matching demo user was found.")
+                st.dataframe(safe_rows, hide_index=True)
+            else:
+                st.success(
+                    "Access denied: the input was treated as ordinary text."
+                )
+
+            st.caption(
+                "The vulnerable query is intentionally unsafe for this isolated "
+                "demonstration. The protected query uses parameterized SQL."
+            )
+
+        except psycopg.Error as exc:
+            st.error(f"Database error: {str(exc).strip()}")
